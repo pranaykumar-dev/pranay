@@ -296,7 +296,8 @@ const Journey = (() => {
     track.style.width = W + 'px';
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-    const mid = H * .52, amp = H * (mobile ? .1 : .17);
+    const short = H < 330;
+    const mid = H * (short ? .42 : .52), amp = H * (short ? .1 : mobile ? .1 : .17);
     const yAt = x => mid + amp * Math.sin((x - startX) / gap * Math.PI + Math.PI / 2) + amp * .25 * Math.sin(x / (gap * .37));
     let d = `M0 ${yAt(0).toFixed(1)}`;
     for (let x = 8; x <= W; x += 8) d += ` L${x} ${yAt(x).toFixed(1)}`;
@@ -435,6 +436,57 @@ const Contact = (() => {
     clearTimeout(timer); override = '> ' + b.dataset.say; ci = 0; del = false; step();
   }));
 
+  /* copy email */
+  $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) {}
+    clearTimeout(timer); override = '> copied ✓ ' + b.dataset.copy; ci = 0; del = false; step();
+  }));
+
+  /* 3D: drag to spin the device in space */
+  const d3 = $('.dv3d');
+  const LAYERS = 14;
+  for (let i = 0; i < LAYERS; i++) {
+    const l = document.createElement('div');
+    const k = i / (LAYERS - 1);
+    l.className = 'dv-layer' + (i > 0 && i < LAYERS - 1 ? ' mid' : '');
+    l.style.transform = `translateZ(calc(var(--D) * ${(k - .5).toFixed(3)}))`;
+    d3.insertBefore(l, d3.firstChild);
+  }
+  let rx = 0, ry = 0, vrx = 0, vry = 0, spinning = false, lastSpin = 0, sx = 0, sy = 0, hx = 0, hy = 0;
+  const fine = matchMedia('(hover: hover)').matches;
+  d3.addEventListener('pointerdown', e => {
+    if (e.target.closest('a, button')) return;
+    spinning = true; lastSpin = performance.now(); sx = e.clientX; sy = e.clientY; vrx = vry = 0;
+    d3.setPointerCapture(e.pointerId); d3.classList.add('grabbing');
+  });
+  d3.addEventListener('pointermove', e => {
+    if (!spinning) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = e.clientX; sy = e.clientY;
+    vry = dx * .55; vrx = -dy * .4;
+    ry += vry; rx = clamp(rx + vrx, -65, 65);
+    lastSpin = performance.now();
+  });
+  const stopSpin = () => { spinning = false; d3.classList.remove('grabbing'); lastSpin = performance.now(); };
+  d3.addEventListener('pointerup', stopSpin); d3.addEventListener('pointercancel', stopSpin);
+  if (fine) addEventListener('pointermove', e => {
+    if (!visible) return;
+    const r = d3.getBoundingClientRect();
+    hx = clamp((e.clientX - (r.left + r.width / 2)) / innerWidth, -.5, .5);
+    hy = clamp((e.clientY - (r.top + r.height / 2)) / innerHeight, -.5, .5);
+  });
+  function spin(now) {
+    const t = now / 1000;
+    const swayY = Math.sin(t * .6) * 12 + hx * 30, swayX = Math.cos(t * .5) * 5 - hy * 20;
+    if (!spinning) {
+      ry += vry; rx = clamp(rx + vrx, -65, 65); vry *= .94; vrx *= .9;
+      if (now - lastSpin > 1600 && Math.abs(vry) < .4) {
+        const targetY = Math.round((ry - swayY) / 360) * 360 + swayY;
+        ry += (targetY - ry) * .06; rx += (swayX - rx) * .06;
+      }
+    }
+    d3.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(-3deg)`;
+  }
+
   /* rope */
   const N = 26, ITER = 22, G = .55, DAMP = .986;
   let pts = [], seg = 0, W = 0, H = 0, dpr = 1, anchor = { x: 0, y: 0 }, floorY = 0;
@@ -543,7 +595,7 @@ const Contact = (() => {
   }
 
   function loop() {
-    if (visible) { physics(); draw(); }
+    if (visible) { spin(performance.now()); physics(); draw(); }
     requestAnimationFrame(loop);
   }
 

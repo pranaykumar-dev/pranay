@@ -20,7 +20,7 @@ Everything lives at the top of `main.js`:
 - `JOURNEY` — year, kicker, title, description, handwritten note for each milestone.
 - `BOOKS` — title, author and why it stayed with you.
 
-Social links (LinkedIn, Instagram, email) are placeholders in `index.html` — search for `href="#"` and `hello@example.com`.
+Contact: GitHub (pranaykumar-dev) and email (pranaykumarshaiva@gmail.com) are wired into the device, the "say hi" link and the footer.
 
 ## Deploy
 Connected to Vercel — every push to `main` redeploys.

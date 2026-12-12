@@ -426,14 +426,52 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .spark.s5 { left: 22px; bottom: 18%; animation-delay: .8s; background: var(--blue); } .spark.s6 { right: 70px; top: 4px; animation-delay: 2s; }
 @keyframes twinkle { 50% { transform: scale(.4); opacity: .25; } }
 
-.device {
+.dv3d {
+  --D: 46px;
   position: relative; width: min(330px, 78vw);
+  transform-style: preserve-3d; touch-action: pan-y; cursor: grab;
+  will-change: transform;
+}
+.dv3d.grabbing { cursor: grabbing; }
+.device-wrap { perspective: 1100px; perspective-origin: 50% 40%; }
+.device {
+  position: relative; width: 100%;
   background: linear-gradient(160deg, #f6f5f1 0%, #dedcd6 100%);
   border-radius: 34px; padding: 22px 22px 20px;
-  box-shadow: 0 0 0 2px #0b0b0c, 10px 14px 0 #0b0b0c, 0 40px 60px rgba(0,0,0,.5);
-  transform: rotate(-4deg); transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 0 0 2px #0b0b0c, inset 0 2px 0 rgba(255,255,255,.7);
+  transform: translateZ(calc(var(--D) / 2));
 }
-.device:hover { transform: rotate(-1deg) translateY(-6px); }
+.dv-layer {
+  position: absolute; inset: 0; border-radius: 34px; pointer-events: none;
+  background: #c9c7c0; box-shadow: 0 0 0 2px #0b0b0c;
+}
+.dv-layer.mid { box-shadow: none; background: #bdbbb4; }
+.dv-back {
+  position: absolute; inset: 0; border-radius: 34px; overflow: hidden;
+  background: linear-gradient(200deg, #ecebe6 0%, #d2d0c9 100%);
+  box-shadow: 0 0 0 2px #0b0b0c, inset 0 2px 0 rgba(255,255,255,.6);
+  transform: translateZ(calc(var(--D) / -2)) rotateY(180deg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  color: #0b0b0c; text-align: center; padding: 30px;
+}
+.db-screw { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #9b9993; box-shadow: inset 0 0 0 2px #0b0b0c; }
+.db-screw::after { content: ""; position: absolute; left: 2px; right: 2px; top: 5px; height: 2px; background: #0b0b0c; transform: rotate(35deg); }
+.db-screw.a { left: 18px; top: 18px; } .db-screw.b { right: 18px; top: 18px; }
+.db-screw.c { left: 18px; bottom: 18px; } .db-screw.d { right: 18px; bottom: 18px; }
+.db-brand { font-family: var(--dirt); font-size: 46px; line-height: 1; letter-spacing: .04em; }
+.db-sub { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.db-sticker {
+  margin: 10px 0; background: var(--blue); color: #fff; font-size: 24px; line-height: 1;
+  padding: 14px 18px; border-radius: 50%; transform: rotate(-8deg); box-shadow: 0 4px 0 #0b0b0c;
+}
+.db-code { width: 120px; height: 34px; background: repeating-linear-gradient(90deg, #0b0b0c 0 2px, transparent 2px 4px, #0b0b0c 4px 7px, transparent 7px 9px, #0b0b0c 9px 10px, transparent 10px 13px); }
+.db-mail { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
+.dv-shadow {
+  position: absolute; left: 10%; right: 10%; bottom: -60px; height: 40px; border-radius: 50%;
+  background: radial-gradient(rgba(0,0,0,.65), transparent 70%); filter: blur(6px);
+  transform: translateZ(-60px) rotateX(90deg); pointer-events: none;
+}
+.rotate-hint { font-family: var(--hand); font-size: 18px; color: rgba(242,241,237,.5); margin-top: 6px; position: relative; z-index: 2; }
 .dv-antenna { position: absolute; right: 44px; top: -36px; width: 5px; height: 40px; background: #0b0b0c; border-radius: 3px; transform: rotate(14deg); }
 .dv-antenna::after { content: ""; position: absolute; top: -8px; left: -4px; width: 13px; height: 13px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 14px var(--blue); }
 .dv-screen {
@@ -468,7 +506,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: relative; transition: transform .8s cubic-bezier(.2,.8,.2,1);
 }
 .dv-knob span { position: absolute; left: 50%; top: 12px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--blue); box-shadow: 0 0 8px var(--blue); }
-.device:hover .dv-knob { transform: rotate(140deg); }
+.dv3d:hover .dv-knob { transform: rotate(140deg); }
 .dv-bottom { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
 .dv-grille { display: flex; flex-direction: column; gap: 4px; }
 .dv-grille i { display: block; width: 44px; height: 3px; border-radius: 2px; background: #0b0b0c; }
@@ -515,6 +553,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border: 1.5px solid rgba(242,241,237,.7); border-radius: 999px; padding: 4px 22px;
   transition: background .25s, color .25s, border-color .25s;
 }
+.mail-line { position: relative; z-index: 2; margin-top: 10px; font-size: 14px; letter-spacing: .04em; color: rgba(242,241,237,.7); border-bottom: 1px dashed rgba(242,241,237,.35); }
+.mail-line:hover { color: var(--blue-soft); border-color: var(--blue-soft); }
 .say-hi:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
 
 .site-footer {
@@ -523,7 +563,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-top: 1px solid rgba(242,241,237,.15); font-size: 13px;
 }
 .site-footer .hand { font-size: 20px; color: rgba(242,241,237,.85); }
-.to-top:hover { color: var(--blue-soft); }
+.to-top:hover, .foot-mail:hover { color: var(--blue-soft); }
 
 /* =========================================================
    RESPONSIVE
@@ -550,6 +590,35 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .sd-cover { height: 116px; }
   .sd-close { grid-column: 1 / -1; justify-self: start; }
   .device-wrap { padding: 40px 20px 0; }
+}
+@media (max-width: 900px) {
+  .jr-head { grid-template-columns: 1fr; text-align: center; gap: 2px; padding: 66px 16px 10px; }
+  .jr-handle, .jr-meta { justify-self: center; }
+}
+/* phones held sideways / very short screens */
+@media (max-height: 520px) and (orientation: landscape) {
+  .site-header { padding: 8px 16px; }
+  .hdr-name { font-size: 22px; }
+  .hdr-line { width: 30px; }
+  .hdr-pill { font-size: 13px; padding: 0 8px; }
+  .scroll-hint, .hero-index { display: none; }
+  .stage-note { top: -1.2em; }
+  .jr-head { grid-template-columns: 1fr; padding: 40px 16px 4px; }
+  .jr-handle, .jr-meta { display: none; }
+  .jr-title { font-size: 22px; }
+  .jr-foot { padding: 6px 12px 8px; }
+  .jr-foot-l, .jr-foot-r { display: none; }
+  .jr-pills button { padding: 2px 8px; font-size: 9.5px; }
+  .jr-kicker, .jr-desc { display: none; }
+  .jr-name { font-size: 16px; }
+  .jr-year { font-size: 26px; }
+  #shelf { padding: 12vh 4vw 10vh; }
+  .shelf-books { height: 190px; }
+  .shelf-top { margin-bottom: 10px; }
+  #contact { padding-top: 56px; }
+  .contact-title { font-size: 46px; margin-bottom: 6px; }
+  .dv3d { width: 250px; }
+  .dv-screen { height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
