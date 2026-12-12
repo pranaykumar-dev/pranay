@@ -8,7 +8,7 @@
 
 // Hero: each stage = one big word + one of your sketches.
 const STAGES = [
-  { key: 'engineer',  img: 'assets/engineer.webp',  lines: ['ENGI', 'NEER'], note: 'built with logic',  tags: ['Systems', 'Circuits', 'Logic', 'Curiosity'],         theme: 'light' },
+  { key: 'engineer',  img: 'assets/engineer.webp',  lines: ['ENGI', 'NEER'], note: 'built with logic',  tags: ['Build', 'Break', 'Debug', 'Repeat'],         theme: 'light' },
   { key: 'reader',    img: 'assets/reader.webp',    lines: ['REA', 'DER'],   note: 'one more chapter',  tags: ['Stories', 'Ideas', 'Margins', 'Late Nights'],       theme: 'dark'  },
   { key: 'thinker',   img: 'assets/thinker.webp',   lines: ['THIN', 'KER'],  note: 'lost in thought',   tags: ['Questions', 'First Principles', 'Design', 'Daydreams'], theme: 'light' },
   { key: 'developer', img: 'assets/developer.webp', lines: ['DEVE', 'LOPER'],note: 'ships at 2 a.m.',   tags: ['JavaScript', 'Python', 'C', 'The Web'],             theme: 'dark'  },
