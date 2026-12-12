@@ -471,7 +471,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: radial-gradient(rgba(0,0,0,.65), transparent 70%); filter: blur(6px);
   transform: translateZ(-60px) rotateX(90deg); pointer-events: none;
 }
-.rotate-hint { font-family: var(--hand); font-size: 18px; color: rgba(242,241,237,.5); margin-top: 6px; position: relative; z-index: 2; }
+.rotate-hint { font-family: var(--hand); font-size: 18px; color: rgba(242,241,237,.5); margin-top: 6px; position: relative; z-index: 5; }
 .dv-antenna { position: absolute; right: 44px; top: -36px; width: 5px; height: 40px; background: #0b0b0c; border-radius: 3px; transform: rotate(14deg); }
 .dv-antenna::after { content: ""; position: absolute; top: -8px; left: -4px; width: 13px; height: 13px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 14px var(--blue); }
 .dv-screen {
@@ -530,7 +530,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .plug-handle:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
 .device-wrap { z-index: 2; }
 .plug-hint {
-  margin-top: 70px; font-size: 22px; color: var(--blue-soft); transition: opacity .4s;
+  margin-top: 70px; font-size: 22px; color: var(--blue-soft); transition: opacity .4s; position: relative; z-index: 5;
   animation: hintBob 2.2s ease-in-out infinite;
 }
 @keyframes hintBob { 50% { transform: translateY(-5px); } }
@@ -549,11 +549,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   100% { filter: none; transform: none; }
 }
 .say-hi {
-  margin-top: 18px; position: relative; z-index: 2; font-family: var(--hand); font-size: 24px;
+  margin-top: 18px; position: relative; z-index: 5; background: var(--ink); font-family: var(--hand); font-size: 24px;
   border: 1.5px solid rgba(242,241,237,.7); border-radius: 999px; padding: 4px 22px;
   transition: background .25s, color .25s, border-color .25s;
 }
-.mail-line { position: relative; z-index: 2; margin-top: 10px; font-size: 14px; letter-spacing: .04em; color: rgba(242,241,237,.7); border-bottom: 1px dashed rgba(242,241,237,.35); }
+.mail-line { position: relative; z-index: 5; background: var(--ink); padding: 2px 6px; margin-top: 10px; font-size: 14px; letter-spacing: .04em; color: rgba(242,241,237,.7); border-bottom: 1px dashed rgba(242,241,237,.35); }
 .mail-line:hover { color: var(--blue-soft); border-color: var(--blue-soft); }
 .say-hi:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
 
