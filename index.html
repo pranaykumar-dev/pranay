@@ -75,6 +75,35 @@
       </div>
     </section>
 
+    <!-- ================= PROJECTS ================= -->
+    <section id="projects" aria-label="Projects">
+      <div class="pj-head">
+        <span class="pj-handle hand">the workshop</span>
+        <h2 class="pj-title">PROJECTS</h2>
+        <span class="pj-meta">things i built · <em>so far</em></span>
+      </div>
+
+      <!-- the gate: type hello world to enter -->
+      <div class="pj-gate" id="pjGate">
+        <p class="hand gate-note">locked — say hello first ✦</p>
+        <div class="gate-box">
+          <div class="gate-bar"><i></i><i></i><i></i><span>~/projects — locked</span></div>
+          <div class="gate-body">
+            <p class="gate-q"><span class="gate-typed"></span><span class="gate-caret">_</span></p>
+            <form class="gate-form" autocomplete="off">
+              <span class="gate-prompt">$</span>
+              <input class="gate-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Type hello world in any language to enter" placeholder='print("hello world")' />
+              <button class="gate-run" type="submit">run ⏎</button>
+            </form>
+            <div class="gate-out" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="gate-hint">any language works — python, js, c, c++, java…</p>
+      </div>
+
+      <div class="pj-grid" id="pjGrid"></div>
+    </section>
+
     <!-- ================= BOOKSHELF ================= -->
     <section id="shelf" aria-label="My bookshelf">
       <div class="shelf-card">

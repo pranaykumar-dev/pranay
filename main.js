@@ -27,6 +27,17 @@ const JOURNEY = [
   { year: '', kicker: '', title: '', desc: '', note: '' },
 ];
 
+// Projects: left empty on purpose. Add an image path, title, short description,
+// tags and links for each one. Empty fields show a blank frame / dashed lines.
+const PROJECTS = Array.from({ length: 6 }, () => ({
+  img: '',        // e.g. 'assets/projects/simulator.webp'
+  title: '',
+  desc: '',
+  tags: [],       // e.g. ['Python', 'OS']
+  github: '',
+  live: '',
+}));
+
 // Bookshelf: replace with the books you've read.
 const BOOKS = Array.from({ length: 22 }, (_, i) => ({
   title: '',          // e.g. 'Atomic Habits'
@@ -366,6 +377,75 @@ const Journey = (() => {
     pills.forEach((b, i) => b.classList.toggle('on', i === last));
   }
   return { build, update };
+})();
+
+/* ----------------------- PROJECTS ----------------------- */
+// Gate: visitors type "hello world" (any language) to enter.
+(() => {
+  const gate = $('#pjGate'), grid = $('#pjGrid'), q = $('.gate-typed'), qWrap = $('.gate-q');
+  const form = $('.gate-form'), input = $('.gate-input'), out = $('.gate-out'), box = $('.gate-box');
+  const PROMPT = 'write hello world to enter the projects world';
+  const esc = t => t.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const r = rng(7);
+  let fails = 0, typed = false;
+
+  // cards
+  grid.innerHTML = PROJECTS.map((p, i) => `
+    <article class="pj-card" style="--i:${i};--rot:${((r() - .5) * 4).toFixed(2)}deg;--tape:${((r() - .5) * 10).toFixed(1)}deg">
+      <span class="pj-tape"></span>
+      <div class="pj-img">
+        ${p.img ? `<img src="${p.img}" alt="${esc(p.title || 'Project')}" loading="lazy">`
+               : `<span class="pj-empty"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>image soon</span>`}
+        <span class="pj-num">${pad(i + 1)}</span>
+      </div>
+      <div class="pj-body">
+        <h3 class="pj-name">${p.title ? esc(p.title) : '<span class="ph"></span>'}</h3>
+        <p class="pj-desc">${p.desc ? esc(p.desc) : '<span class="ph"></span><span class="ph"></span>'}</p>
+        ${p.tags.length ? `<div class="pj-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        ${(p.github || p.live) ? `<div class="pj-links">${p.github ? `<a href="${p.github}" target="_blank" rel="noopener">code ↗</a>` : ''}${p.live ? `<a href="${p.live}" target="_blank" rel="noopener">live ↗</a>` : ''}</div>` : ''}
+      </div>
+    </article>`).join('');
+
+  function typeQ() {
+    if (typed) return; typed = true;
+    let i = 0;
+    (function t() { q.textContent = '> ' + PROMPT.slice(0, i++); if (i <= PROMPT.length) setTimeout(t, 38); })();
+  }
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) typeQ(); }, { threshold: .3 }).observe(gate);
+
+  function open(instant) {
+    gate.classList.add('opening');
+    grid.classList.add('open');
+    try { sessionStorage.setItem('pj-open', '1'); } catch (e) {}
+    if (!instant) setTimeout(() => grid.scrollIntoView({ behavior: 'smooth', block: 'start' }), 650);
+    setTimeout(() => { gate.style.display = 'none'; dispatchEvent(new Event('resize')); }, instant ? 0 : 950);
+  }
+  try { if (sessionStorage.getItem('pj-open')) open(true); } catch (e) {}
+
+  const errors = [
+    v => `SyntaxError: "${v}" is not a hello.`,
+    v => `error: expected "hello world", found "${v}"`,
+    () => `segmentation fault (core dumped)… kidding. say hello world.`,
+    () => `404: greeting not found.`,
+  ];
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if (!v) { input.focus(); return; }
+    const ok = /hello[\s,_!.-]*world/i.test(v);
+    if (ok) {
+      out.innerHTML = `<span class="dim">$ ${esc(v)}</span><br><span>hello world</span><br><span class="ok">✓ access granted — welcome to the projects world</span>`;
+      input.blur(); input.disabled = true;
+      qWrap.classList.add('glitch-on');
+      setTimeout(() => open(false), 1100);
+    } else {
+      fails++;
+      const msg = errors[(fails - 1) % errors.length](esc(v.slice(0, 40)));
+      out.innerHTML = `<span class="err">${msg}</span>${fails >= 2 ? '<br><span class="dim">psst — try: print("hello world")</span>' : ''}`;
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      input.select();
+    }
+  });
 })();
 
 /* ----------------------- BOOKSHELF ---------------------- */

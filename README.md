@@ -11,6 +11,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 - **Loader** — code-scan video; "PRANAY" is revealed under the scan line, then glitches.
 - **Hero** — Engineer / Reader / Thinker / Developer, each with a sketch, joined by a torn-paper mountain.
 - **The Journey So Far** — sideways timeline (milestones left empty on purpose).
+- **Projects** — locked until you type hello world (any language); then empty project cards (image, title, description).
 - **My Bookshelf** — pull a book out to read the note.
 - **Get in touch** — retro device with social links.
 
@@ -18,9 +19,10 @@ python3 -m http.server 8000   # then open http://localhost:8000
 Everything lives at the top of `main.js`:
 - `STAGES` — hero words, notes, tags and which sketch goes with each.
 - `JOURNEY` — year, kicker, title, description, handwritten note for each milestone.
+- `PROJECTS` — image path, title, short description, tags, GitHub/live links.
 - `BOOKS` — title, author and why it stayed with you.
 
-Contact: GitHub (pranaykumar-dev) and email (pranaykumarshaiva@gmail.com) are wired into the device, the "say hi" link and the footer.
+Social links (LinkedIn, Instagram, email) are placeholders in `index.html` — search for `href="#"` and `hello@example.com`.
 
 ## Deploy
 Connected to Vercel — every push to `main` redeploys.
