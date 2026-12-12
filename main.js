@@ -51,18 +51,24 @@ const vw = () => window.innerWidth;
   if (!c || matchMedia('(hover: none)').matches) return;
   let x = -100, y = -100, tx = -100, ty = -100;
   addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; });
-  addEventListener('pointerover', e => c.classList.toggle('big', !!e.target.closest('a, button, .book, .dv-knob')));
+  addEventListener('pointerover', e => c.classList.toggle('big', !!e.target.closest('a, button, .book, .dv-knob, .plug-handle')));
   (function loop() { x += (tx - x) * .22; y += (ty - y) * .22; c.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
 })();
 
 /* ------------------------ LOADER ------------------------ */
-// The loader video scans top → bottom; the name is revealed under the scan
-// line, then lights up and glitches — same timing as the original star.
+// The loader video scans top → bottom. Under the scan line, "PRANAY" is built
+// out of 0s and 1s that blend into the code. When the star used to glow,
+// the digits light up (left → right) into the name, then glitch.
 const Loader = (() => {
-  const root = $('#loader'), video = $('.ld-video'), wrap = $('.ld-name-wrap');
+  const root = $('#loader'), video = $('.ld-video'), stage = $('.ld-stage');
+  const cv = $('.ld-canvas'), ctx = cv.getContext('2d');
+  const off = document.createElement('canvas'), octx = off.getContext('2d');   // digits (white)
+  const glo = document.createElement('canvas'), gctx = glo.getContext('2d');   // digits tinted blue
   const SCAN = [[0.35, 0], [0.4, 28], [1, 113], [2, 276], [3, 446], [4, 607], [4.8, 711], [5.3, 720]];
-  const T_LIT = 5.8, T_BURST = 7.15, T_DARK = 7.45, T_END = 8.2;
+  const T_LIT = 5.75, T_BURST = 7.15, T_DARK = 7.45, T_END = 8.4;
+  const NAME = 'PRANAY', BLUE = '#2f5bff';
   let done = false, simStart = null, endAt = null, useSim = false, onDone = () => {};
+  let W = 0, dpr = 1, cells = [], nameFont = '', digitFont = '', rowH = 0, frame = 0;
 
   const frontAt = t => {
     if (t <= SCAN[0][0]) return 0;
@@ -73,6 +79,90 @@ const Loader = (() => {
     return 1;
   };
 
+  function layout() {
+    const S = stage.clientWidth;
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = Math.round(S * dpr);
+    [cv, off, glo].forEach(c => { c.width = c.height = W; });
+    const fontPx = Math.min(S * .15, innerWidth * .17) * dpr;
+    nameFont = `${fontPx}px "Archivo Black", "Arial Black", Impact, sans-serif`;
+    rowH = fontPx / 11;
+    const fs = rowH * .86, cw = fs * .64;
+    digitFont = `700 ${fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+    // mask of the name
+    const m = document.createElement('canvas'); m.width = m.height = W;
+    const mc = m.getContext('2d');
+    mc.font = nameFont; mc.textAlign = 'center'; mc.textBaseline = 'middle';
+    mc.fillText(NAME, W / 2, W / 2);
+    const data = mc.getImageData(0, 0, W, W).data;
+    cells = [];
+    for (let y = rowH / 2; y < W; y += rowH) {
+      for (let x = cw / 2; x < W; x += cw) {
+        if (data[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 110)
+          cells.push({ x, y, ch: Math.random() < .5 ? '0' : '1', d: Math.random() });
+      }
+    }
+  }
+
+  function draw(t, f) {
+    frame++;
+    const frontY = f * W, lit = clamp((t - T_LIT) / .9), burst = t >= T_BURST && t < T_DARK + .2;
+    ctx.clearRect(0, 0, W, W);
+
+    // 1. carve the name out of the background code (like the dark star)
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, frontY); ctx.clip();
+    ctx.font = nameFont; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = .62 + lit * .3; ctx.fillStyle = '#000';
+    ctx.fillText(NAME, W / 2, W / 2);
+    ctx.restore();
+
+    // 2. the name, written in 0s and 1s
+    octx.clearRect(0, 0, W, W);
+    octx.font = digitFont; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+    for (const c of cells) {
+      if (c.y > frontY) continue;
+      if (Math.random() < (lit ? .05 : .025)) c.ch = c.ch === '0' ? '1' : '0';
+      // highlight sweeps left → right
+      const h = clamp((t - T_LIT - (c.x / W) * .55 - c.d * .12) / .3);
+      const a = .38 + .14 * Math.sin(frame * .2 + c.d * 9) * (1 - h) + h * .62;
+      const v = Math.round(170 + 85 * h);
+      octx.fillStyle = `rgba(${v},${v + (h ? 0 : 8)},${Math.min(255, v + 22)},${a})`;
+      octx.fillText(c.ch, c.x, c.y);
+    }
+
+    if (lit > 0) {
+      // blue copy for glow + colour split
+      gctx.clearRect(0, 0, W, W);
+      gctx.globalCompositeOperation = 'source-over'; gctx.drawImage(off, 0, 0);
+      gctx.globalCompositeOperation = 'source-in'; gctx.fillStyle = BLUE; gctx.fillRect(0, 0, W, W);
+      gctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.filter = `blur(${14 * dpr}px)`; ctx.globalAlpha = .95 * lit; ctx.drawImage(glo, 0, 0);
+      ctx.filter = `blur(${4 * dpr}px)`; ctx.globalAlpha = .7 * lit; ctx.drawImage(off, 0, 0);
+      ctx.filter = 'none'; ctx.globalAlpha = .9 * lit;
+      const dx = (burst ? 9 : 3) * dpr;
+      ctx.drawImage(glo, -dx, 0);
+      ctx.restore();
+    }
+    ctx.drawImage(off, 0, 0);
+
+    // 3. glitch slices
+    if (lit > .3 && Math.random() < (burst ? .9 : .14)) {
+      const n = burst ? 5 : 2;
+      for (let i = 0; i < n; i++) {
+        const y = W / 2 + (Math.random() - .5) * rowH * 12, h = rowH * (.6 + Math.random() * 2.5);
+        const sx = (Math.random() - .5) * rowH * (burst ? 6 : 3);
+        ctx.clearRect(0, y, W, h);
+        ctx.drawImage(off, 0, y, W, h, sx, y, W, h);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(glo, 0, y, W, h, sx - 4 * dpr, y, W, h);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+  }
+
   function tick(now) {
     if (done) return;
     let t;
@@ -80,9 +170,7 @@ const Loader = (() => {
     else if (video.ended || (video.duration && video.currentTime >= video.duration - .02)) {
       endAt ??= now; t = (video.duration || 7.6) + (now - endAt) / 1000;
     } else t = video.currentTime;
-    const f = frontAt(t);
-    wrap.style.clipPath = `inset(0 0 ${(1 - f) * 100}% 0)`;
-    root.classList.toggle('lit', t >= T_LIT);
+    draw(t, frontAt(t));
     root.classList.toggle('burst', t >= T_BURST && t < T_DARK + .15);
     if (t >= T_DARK) video.style.opacity = '0';
     if (t >= T_END) return finish();
@@ -91,7 +179,7 @@ const Loader = (() => {
 
   function finish() {
     if (done) return; done = true;
-    root.classList.add('lit', 'out');
+    root.classList.add('out');
     document.body.classList.remove('is-loading');
     onDone();
     setTimeout(() => { root.classList.add('gone'); video.pause(); }, 1150);
@@ -102,11 +190,14 @@ const Loader = (() => {
     history.scrollRestoration = 'manual';
     scrollTo(0, 0);
     $('.ld-skip').addEventListener('click', finish);
+    layout();
+    // re-measure once the real font is in, and on resize
+    document.fonts?.load(`100px "Archivo Black"`).then(layout).catch(() => {});
+    addEventListener('resize', () => { if (!done) layout(); });
     const go = () => requestAnimationFrame(tick);
-    const fallback = () => { if (!useSim && video.currentTime === 0) { useSim = true; video.style.opacity = '.0'; } };
     video.play().then(go).catch(() => { useSim = true; go(); });
     video.addEventListener('error', () => { useSim = true; });
-    setTimeout(fallback, 2500);
+    setTimeout(() => { if (!useSim && video.currentTime === 0) { useSim = true; video.style.opacity = '0'; } }, 2500);
   }
   return { start };
 })();
@@ -318,10 +409,16 @@ const Journey = (() => {
 })();
 
 /* ------------------------ CONTACT ----------------------- */
-(() => {
+// The device is off until you drag the cable's plug into its port.
+// The cable is a little rope simulation (verlet), so it swings and sags.
+const Contact = (() => {
+  const section = $('#contact'), device = $('.device'), port = $('.dv-port');
+  const cv = $('.cable-canvas'), ctx = cv.getContext('2d'), handle = $('.plug-handle');
   const out = $('.dv-typed');
+
+  /* typing on the screen (only while powered) */
   const lines = ["hey, i'm pranay.", 'engineer · reader · thinker.', "let's build something", 'press a button ↓'];
-  let li = 0, ci = 0, del = false, override = null, timer;
+  let li = 0, ci = 0, del = false, override = null, timer = null;
   function step() {
     const target = override ?? lines[li];
     if (!del) {
@@ -333,10 +430,141 @@ const Journey = (() => {
     }
     timer = setTimeout(step, del ? 28 : 62);
   }
-  step();
   $$('.dv-btn').forEach(b => b.addEventListener('pointerenter', () => {
+    if (!plugged) return;
     clearTimeout(timer); override = '> ' + b.dataset.say; ci = 0; del = false; step();
   }));
+
+  /* rope */
+  const N = 26, ITER = 22, G = .55, DAMP = .986;
+  let pts = [], seg = 0, W = 0, H = 0, dpr = 1, anchor = { x: 0, y: 0 }, floorY = 0;
+  let dragging = false, target = null, plugged = false, visible = false;
+
+  const portPos = () => {
+    const s = section.getBoundingClientRect(), p = port.getBoundingClientRect();
+    return { x: p.left + p.width / 2 - s.left, y: p.bottom - s.top };
+  };
+
+  function layout(reset) {
+    const r = section.getBoundingClientRect();
+    W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const pp = portPos();
+    const dev = device.getBoundingClientRect();
+    const hi = $('.say-hi').getBoundingClientRect();
+    floorY = Math.min(H - 24, Math.max(hi.bottom - r.top + 60, dev.bottom - r.top + 150));
+    anchor = { x: Math.max(30, pp.x - Math.min(W * .32, 360)), y: H + 30 };
+    const reach = Math.hypot(pp.x - anchor.x, pp.y - anchor.y);
+    seg = (reach * 1.35) / N;
+    if (reset || !pts.length) {
+      // lay the cable on the floor, plug resting to the right of the device
+      pts = Array.from({ length: N + 1 }, (_, i) => {
+        const k = i / N;
+        const x = anchor.x + (pp.x + Math.min(W * .26, 230) - anchor.x) * k;
+        const y = k < .25 ? anchor.y + (floorY - anchor.y) * (k / .25) : floorY;
+        return { x, y, px: x, py: y };
+      });
+    }
+  }
+
+  function setPlugged(v) {
+    if (plugged === v) return;
+    plugged = v;
+    device.classList.toggle('powered', v);
+    section.classList.toggle('on', v);
+    handle.setAttribute('aria-label', v ? 'Unplug the cable' : 'Plug the cable into the device');
+    clearTimeout(timer);
+    if (v) { li = 0; ci = 0; del = false; override = null; timer = setTimeout(step, 450); }
+    else out.textContent = '';
+  }
+
+  function physics() {
+    const last = pts[N], pp = portPos();
+    for (let i = 1; i <= N; i++) {
+      const p = pts[i];
+      const vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP;
+      p.px = p.x; p.py = p.y;
+      p.x += vx; p.y += vy + G;
+    }
+    pts[0].x = pts[0].px = anchor.x; pts[0].y = pts[0].py = anchor.y;
+    for (let k = 0; k < ITER; k++) {
+      if (plugged) { last.x = pp.x; last.y = pp.y + 22; }
+      else if (dragging && target) { last.x += (target.x - last.x) * .5; last.y += (target.y - last.y) * .5; }
+      for (let i = 0; i < N; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;
+        const diff = (d - seg) / d * .5;
+        if (i > 0) { a.x += dx * diff; a.y += dy * diff; } else { b.x -= dx * diff * 2; b.y -= dy * diff * 2; continue; }
+        b.x -= dx * diff; b.y -= dy * diff;
+      }
+      pts[0].x = anchor.x; pts[0].y = anchor.y;
+      for (let i = 1; i <= N; i++) { if (pts[i].y > floorY) pts[i].y = floorY; if (pts[i].x < 8) pts[i].x = 8; if (pts[i].x > W - 8) pts[i].x = W - 8; }
+    }
+    // snap into the port
+    if (dragging && !plugged && Math.hypot(last.x - pp.x, last.y - (pp.y + 22)) < 46) {
+      dragging = false; setPlugged(true);
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // cable
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const path = () => {
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < N; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      ctx.lineTo(pts[N].x, pts[N].y);
+    };
+    path(); ctx.strokeStyle = '#000'; ctx.lineWidth = 11; ctx.stroke();
+    path(); ctx.strokeStyle = '#d9d7d1'; ctx.lineWidth = 7; ctx.stroke();
+    path(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // plug, pointing along the cable (prongs forward)
+    const a = pts[N], b = pts[N - 2];
+    const ang = plugged ? -Math.PI / 2 : Math.atan2(a.y - b.y, a.x - b.x);
+    ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(ang + Math.PI / 2);
+    ctx.fillStyle = '#f2f1ed'; ctx.strokeStyle = '#0b0b0c'; ctx.lineWidth = 2.5;
+    // prongs
+    ctx.fillStyle = plugged ? '#2f5bff' : '#8a8a90';
+    ctx.fillRect(-8, -30, 5, 12); ctx.fillRect(3, -30, 5, 12);
+    // body
+    ctx.fillStyle = '#f2f1ed';
+    ctx.beginPath(); ctx.roundRect(-15, -19, 30, 34, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0b0b0c'; ctx.fillRect(-9, -4, 18, 2.5); ctx.fillRect(-9, 2, 18, 2.5);
+    ctx.fillStyle = plugged ? '#2f5bff' : '#0b0b0c';
+    ctx.beginPath(); ctx.arc(0, -12, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    handle.style.transform = `translate(${a.x}px, ${a.y}px)`;
+  }
+
+  function loop() {
+    if (visible) { physics(); draw(); }
+    requestAnimationFrame(loop);
+  }
+
+  const toLocal = e => { const r = section.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  handle.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    if (plugged) setPlugged(false);
+    dragging = true; target = toLocal(e);
+  });
+  handle.addEventListener('pointermove', e => { if (dragging) target = toLocal(e); });
+  const end = () => { dragging = false; target = null; };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+  handle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlugged(!plugged); } });
+
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) layout(false); }, { rootMargin: '100px' }).observe(section);
+  addEventListener('resize', () => layout(false));
+
+  function init() { layout(true); requestAnimationFrame(loop); }
+  return { init, relayout: () => layout(false) };
 })();
 
 /* ------------------------- BOOT ------------------------- */
@@ -350,4 +578,5 @@ addEventListener('resize', () => { Journey.build(); Hero.update(); });
 
 Journey.build();
 Hero.update();
+Contact.init();
 Loader.start(() => Hero.playIntro());

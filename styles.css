@@ -82,6 +82,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: #fff;
   text-shadow: 0 0 18px rgba(255,255,255,.55), 0 0 60px rgba(47,91,255,.55);
 }
+.ld-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#loader.burst .ld-canvas { animation: shake .18s steps(2) infinite; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ld-vignette {
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%);
@@ -411,7 +414,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    ========================================================= */
 #contact {
   position: relative; background: var(--ink); color: var(--paper);
-  min-height: 100vh; padding: 8vh 5vw 14vh;
+  min-height: 100vh; padding: 8vh 5vw max(150px, 22vh);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   overflow: hidden;
 }
@@ -471,9 +474,44 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dv-grille i { display: block; width: 44px; height: 3px; border-radius: 2px; background: #0b0b0c; }
 .dv-led { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); animation: blink 1.8s steps(1) infinite; }
 .dv-brand { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .2em; color: #0b0b0c; }
-.dv-cable { width: 10px; height: 70px; margin: -4px auto 0; background: #0b0b0c; border-radius: 0 0 6px 6px; transform: translateX(-30px); box-shadow: inset -3px 0 0 #2a2a2e; }
+/* port + draggable cable */
+.dv-port {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  width: 46px; height: 18px; border-radius: 6px; background: #0b0b0c;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  box-shadow: 0 0 0 3px #dedcd6;
+}
+.dv-port i { width: 5px; height: 8px; border-radius: 2px; background: #2a2a2e; transition: background .3s, box-shadow .3s; }
+.device.powered .dv-port i { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+.cable-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.plug-handle {
+  position: absolute; left: 0; top: 0; width: 70px; height: 70px; margin: -35px 0 0 -35px;
+  border-radius: 50%; z-index: 4; touch-action: none; cursor: grab;
+}
+.plug-handle:active { cursor: grabbing; }
+.plug-handle:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.device-wrap { z-index: 2; }
+.plug-hint {
+  margin-top: 70px; font-size: 22px; color: var(--blue-soft); transition: opacity .4s;
+  animation: hintBob 2.2s ease-in-out infinite;
+}
+@keyframes hintBob { 50% { transform: translateY(-5px); } }
+#contact.on .plug-hint { opacity: 0; }
+
+/* device off until the cable is plugged in */
+.device:not(.powered) .dv-screen { background: #060708; }
+.device:not(.powered) .dv-text, .device:not(.powered) .dv-scan { opacity: 0; }
+.device:not(.powered) .dv-links { opacity: .4; pointer-events: none; filter: grayscale(1); }
+.device:not(.powered) .dv-led, .device:not(.powered) .dv-antenna::after { background: #3a3a3e; box-shadow: none; animation: none; }
+.device:not(.powered) .dv-knob span { background: #55555a; box-shadow: none; }
+.device.powered .dv-screen { animation: powerOn .7s ease-out; }
+@keyframes powerOn {
+  0% { filter: brightness(3) contrast(2); transform: scaleY(.02); }
+  40% { filter: brightness(2.2); transform: scaleY(1.04); }
+  100% { filter: none; transform: none; }
+}
 .say-hi {
-  margin-top: 26px; font-family: var(--hand); font-size: 24px;
+  margin-top: 18px; position: relative; z-index: 2; font-family: var(--hand); font-size: 24px;
   border: 1.5px solid rgba(242,241,237,.7); border-radius: 999px; padding: 4px 22px;
   transition: background .25s, color .25s, border-color .25s;
 }

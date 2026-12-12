@@ -26,9 +26,8 @@
   <div id="loader" aria-label="Loading">
     <div class="ld-stage">
       <video class="ld-video" src="assets/loader.mp4" muted playsinline preload="auto"></video>
-      <div class="ld-name-wrap">
-        <div class="ld-name glitch" data-text="PRANAY">PRANAY</div>
-      </div>
+      <canvas class="ld-canvas" aria-hidden="true"></canvas>
+      <h1 class="sr-only">Pranay</h1>
     </div>
     <div class="ld-vignette"></div>
     <button class="ld-skip" type="button">skip intro →</button>
@@ -108,6 +107,8 @@
 
     <!-- ================= CONTACT ================= -->
     <section id="contact" aria-label="Get in touch">
+      <canvas class="cable-canvas" aria-hidden="true"></canvas>
+      <button class="plug-handle" type="button" aria-label="Plug the cable into the device"></button>
       <h2 class="hand contact-title">Get in touch</h2>
       <div class="device-wrap">
         <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
@@ -140,9 +141,10 @@
             <span class="dv-led"></span>
             <span class="dv-brand">PK-26</span>
           </div>
+          <div class="dv-port" aria-hidden="true"><i></i><i></i></div>
         </div>
-        <div class="dv-cable"></div>
       </div>
+      <p class="hand plug-hint">drag the cable in to switch me on ↑</p>
       <a class="say-hi" href="mailto:hello@example.com">say hi ⟶</a>
     </section>
   </main>
